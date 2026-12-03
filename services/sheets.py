@@ -256,6 +256,8 @@ def _clean_sheet_text(value):
 
 
 def _append_value(expense, header):
+    if header == "Сумма" and expense.get(header) not in ("", None):
+        return float(Decimal(str(expense[header])))
     if header in ("Карта или телефон", "Карта/телефон", "Номер карты", "Телефон", "Номер карты или телефон"):
         return _as_sheet_text(expense.get("Карта или телефон", ""))
     if header in expense:
@@ -445,6 +447,7 @@ def _update_summary_from_rows(spreadsheet, rows):
     worksheet = _summary_worksheet(spreadsheet)
     values = reports.summary_sheet_values(_records_from_values(rows))
     _call_with_retry(worksheet.clear)
+    _call_with_retry(worksheet.format, "B11", {"numberFormat": {"type": "NUMBER", "pattern": "0"}})
     _call_with_retry(worksheet.update, "A1", values, value_input_option="USER_ENTERED")
 
 
@@ -590,6 +593,8 @@ def update_expense_fields(row_number, chat_id, updates, allow_any=False):
             continue
         if field == "Карта или телефон":
             value = _as_sheet_text(value)
+        elif field == "Сумма":
+            value = float(Decimal(str(value)))
         cell_updates.append(
             {"range": rowcol_to_a1(row_number, column), "values": [[value]]}
         )
