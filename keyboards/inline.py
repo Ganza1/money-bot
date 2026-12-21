@@ -17,7 +17,7 @@ def main_reply_keyboard(include_balance=False):
         [{"text": "✏️ Изменить"}, {"text": "🔁 Статус"}],
     ]
     if include_balance:
-        rows.append([{"text": "💰 Остатки"}])
+        rows.append([{"text": "💰 Остатки"}, {"text": "📄 Таблица"}])
     rows.append([{"text": "ℹ️ Помощь"}])
     return {
         "keyboard": rows,
@@ -35,7 +35,7 @@ def main_menu_keyboard(include_balance=False):
         [button("✏️ Изменить", "cmd:edit"), button("🔁 Статус", "cmd:status")],
     ]
     if include_balance:
-        rows.append([button("💰 Остатки", "cmd:balance")])
+        rows.append([button("💰 Остатки", "cmd:balance"), button("📄 Таблица", "cmd:sheet")])
     rows.append([button("ℹ Помощь", "cmd:help")])
     return inline_keyboard(rows)
 
