@@ -215,6 +215,22 @@ def send_balance(chat_id, telegram):
     telegram.send_message(chat_id, reports.balance_text(sheets.all_expenses(), env_timezone()))
 
 
+def send_sheet_link(chat_id, telegram):
+    if not is_admin_chat(chat_id):
+        telegram.send_message(chat_id, "🔒 Таблица доступна только администраторам.")
+        return
+    sheet_id = os.environ.get("GOOGLE_SHEET_ID", "").strip()
+    if not sheet_id:
+        telegram.send_message(chat_id, "⚠️ Таблица не настроена.")
+        return
+    url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit"
+    telegram.send_message(
+        chat_id,
+        "📄 Таблица учета операций",
+        reply_markup={"inline_keyboard": [[{"text": "Открыть Google Sheets", "url": url}]]},
+    )
+
+
 def send_help(chat_id, telegram):
     commands = [
         "📋 Команды:",
@@ -234,6 +250,7 @@ def send_help(chat_id, telegram):
         commands.extend(
             [
                 "💰 /balance - текущие остатки карты и наличных",
+                "📄 /sheet - открыть таблицу учета",
                 "🛠️ /debug - диагностика для администратора",
                 "🧹 /repair_operations - исправить сдвинутые строки Operations",
             ]
@@ -402,6 +419,8 @@ def handle_command(chat_id, command, telegram):
         telegram.send_message(chat_id, reports.history_text(sheets.all_expenses(), chat_id, include_all=is_admin_chat(chat_id)))
     elif command == "/period":
         start_custom_report(chat_id, telegram)
+    elif command == "/sheet":
+        send_sheet_link(chat_id, telegram)
     elif command in ("/balance", "/ostatki"):
         send_balance(chat_id, telegram)
     elif command == "/status":
@@ -520,6 +539,9 @@ def handle_message(message, telegram):
         return
     if text == "🔁 Статус":
         start_status_update_flow(chat_id, telegram)
+        return
+    if text == "📄 Таблица":
+        send_sheet_link(chat_id, telegram)
         return
     if text == "💰 Остатки":
         send_balance(chat_id, telegram)
@@ -667,6 +689,8 @@ def handle_callback(callback, telegram):
             send_help(chat_id, telegram)
         elif command == "report":
             show_report_menu(chat_id, telegram)
+        elif command == "sheet":
+            send_sheet_link(chat_id, telegram)
         elif command == "balance":
             send_balance(chat_id, telegram)
         elif command == "delete":
